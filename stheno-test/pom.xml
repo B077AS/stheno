@@ -15,7 +15,7 @@
     acknowledgements (receiver country, MLS verdict) the application sends back. No certificates, no network.</description>
 
   <properties>
-    <spring-boot.version>4.1.2</spring-boot.version>
+    <spring-boot.version>4.2.0</spring-boot.version>
   </properties>
 
   <dependencyManagement>

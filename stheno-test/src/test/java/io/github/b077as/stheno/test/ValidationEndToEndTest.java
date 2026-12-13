@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest(classes = TestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "stheno.validation.enabled=true",
-        "stheno.validation.warm-up=eu.peppol.bis3:invoice:latest"})
+        "stheno.validation.warm-up=eu.peppol.bis3:invoice:latest-active"})
 class ValidationEndToEndTest {
 
     private static final FakeAccessPoint AP = FakeAccessPoint.start();

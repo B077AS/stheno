@@ -6,6 +6,34 @@ they do.
 
 The latest version is the one on [Maven Central](https://central.sonatype.com/artifact/io.github.b077as/stheno-spring-boot-starter).
 
+## 0.2.1 - 2026-12-13
+
+Up-to-date libraries and validation rules: the Peppol BIS Billing hotfix 3.0.22 (mandatory from 2026-12-14), Peppol BIS release
+2026.11 (Billing 3.1.0, used from its mandatory date 2027-02-22 on) and the Peppol code lists 9.8.
+
+### Changed
+Check these when upgrading from 0.2.0.
+- **Validation needs phive 13**: add `phive-xml` 13.x, `phive-rules-peppol` 5.x and `ddd` 1.x (0.2.0: phive 12, rules 4.x, ddd 0.9).
+  phive 12 on the classpath no longer works with Stheno's `DocumentValidator`.
+- `stheno-core` now declares `phive-api` and `ph-schematron-xslt` itself, so that an application gets the versions phive 13 needs
+  (peppol-commons' `peppol-mls` still asks for phive 12 and ph-schematron 10).
+- Built on Spring Boot 4.2.0 (was 4.1.2), peppol-commons 13.4.1, ph-commons 12.9.2, ph-web 11.5.2, phive 13.0.2,
+  phive-rules-peppol 5.1.3, ph-schematron 11.2.0 and ddd 1.0.0.
+- Identifier checks use the Peppol code lists 9.8: the new participant identifier scheme `9960` (Taiwan, UBN) is accepted for new
+  documents, `0193` (UBL.BE) is now "removed" instead of "deprecated" (both are errors for new documents and warnings for received
+  ones, as before).
+- The warm-up examples use `eu.peppol.bis3:invoice:latest-active`, the version that validation uses. `latest` names the newest
+  registered version, which can be one that is not in force yet.
+
+### Added
+- `DocumentValidator(initializer, Clock)`: the clock decides which version of a rule set is in force and what "today" is for the
+  rules, e.g. to check documents against the rules of a coming Peppol release.
+
+### Fixed
+- Validation used the Peppol BIS Billing rules without the hotfix 3.0.22, which applies from 2026-12-14 (rule
+  `PEPPOL-EN16931-P0112`), and did not have Billing 3.1.0, which applies from 2027-02-22. Received documents valid
+  under the rules in force could get findings, and the other way round.
+
 ## 0.2.0 - 2026-11-26
 
 What happens to the documents you sent: delivery status from the Message Level Status and invoice status from Invoice Responses. Also

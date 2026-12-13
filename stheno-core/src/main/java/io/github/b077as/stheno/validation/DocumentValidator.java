@@ -8,13 +8,13 @@ import com.helger.diagnostics.error.IError;
 import com.helger.diver.api.coord.DVRCoordinate;
 import com.helger.peppolid.factory.PeppolIdentifierFactory;
 import com.helger.phive.api.execute.IValidationExecutorCacheSupport;
+import com.helger.phive.api.execute.ValidationContext;
 import com.helger.phive.api.execute.ValidationExecutionManager;
 import com.helger.phive.api.executor.IValidationExecutor;
 import com.helger.phive.api.executorset.IValidationExecutorSet;
 import com.helger.phive.api.executorset.ValidationExecutorSetRegistry;
 import com.helger.phive.api.result.ValidationResult;
 import com.helger.phive.api.result.ValidationResultList;
-import com.helger.phive.api.validity.IValidityDeterminator;
 import com.helger.phive.peppol.PeppolValidation;
 import com.helger.phive.xml.source.IValidationSourceXML;
 import com.helger.phive.xml.source.ValidationSourceXML;
@@ -24,10 +24,13 @@ import io.github.b077as.stheno.inbound.InboundPayload;
 import lombok.extern.slf4j.Slf4j;
 import org.w3c.dom.Element;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -37,6 +40,10 @@ import java.util.function.Consumer;
  * Only ERROR and FATAL_ERROR findings make a document invalid; warnings never do (ph-commons' {@code isFailure()} is also true for
  * warnings and is not used). Needs {@code phive-xml}, {@code phive-rules-*} and {@code ddd} on the classpath.
  * <p>
+ * The version of a rule set is the one in force at the time of the validation: ddd asks for {@code latest-active} (e.g.
+ * {@code eu.peppol.bis3:invoice:latest-active}), so a new Peppol release is used from its mandatory date on, never before. The clock
+ * that decides this (and "today" in the rules) can be given to the constructor.
+ * <p>
  * Thread-safe. Compiling a Schematron rule set takes seconds the first time; use {@link #warmUp} at startup.
  */
 @Slf4j
@@ -44,6 +51,7 @@ public final class DocumentValidator {
 
     private final ValidationExecutorSetRegistry<IValidationSourceXML> registry = new ValidationExecutorSetRegistry<>();
     private final DocumentDetailsDeterminator ddd;
+    private final Clock clock;
 
     /** With all Peppol rule sets of {@code phive-rules-peppol}. */
     public DocumentValidator() {
@@ -52,6 +60,15 @@ public final class DocumentValidator {
 
     /** With the rule sets the initializer registers (e.g. {@code PeppolValidation::initStandard} plus national rule packages). */
     public DocumentValidator(Consumer<ValidationExecutorSetRegistry<IValidationSourceXML>> initializer) {
+        this(initializer, Clock.systemUTC());
+    }
+
+    /**
+     * With the rule sets the initializer registers, and the clock that decides which version of a rule set is in force (e.g. a fixed
+     * clock to check a document against the rules of a coming Peppol release).
+     */
+    public DocumentValidator(Consumer<ValidationExecutorSetRegistry<IValidationSourceXML>> initializer, Clock clock) {
+        this.clock = Objects.requireNonNull(clock, "clock");
         initializer.accept(registry);
         ddd = new DocumentDetailsDeterminator(DDDSyntaxList.getDefaultSyntaxList(), DDDValueProviderList.getDefaultValueProviderList());
         ddd.setIdentifierFactory(PeppolIdentifierFactory.INSTANCE);
@@ -87,8 +104,8 @@ public final class DocumentValidator {
     /** Validates a document with an explicit rule set (phive VESID, e.g. {@code eu.peppol.bis3:invoice:2026.5}). */
     public ValidationReport validate(Element root, String ruleSet) {
         IValidationExecutorSet<IValidationSourceXML> ves = executorSet(ruleSet);
-        ValidationResultList results = ValidationExecutionManager.executeValidation(IValidityDeterminator.createDefault(), ves,
-                ValidationSourceXML.create(null, root), Locale.ENGLISH);
+        ValidationResultList results = ValidationExecutionManager.executeValidation(ves, ValidationSourceXML.create(null, root),
+                ValidationContext.createDefault(Locale.ENGLISH).withClock(clock));
         List<ValidationFinding> findings = new ArrayList<>();
         for (ValidationResult result : results) {
             boolean syntax = result.getValidationArtefact().getValidationType().getBaseType().isXSD();
@@ -119,7 +136,7 @@ public final class DocumentValidator {
         }
         for (IValidationExecutorSet<IValidationSourceXML> ves : sets) {
             for (IValidationExecutor<IValidationSourceXML> executor : ves.getAllExecutors()) {
-                if (executor instanceof IValidationExecutorCacheSupport cacheable) {
+                if (executor instanceof IValidationExecutorCacheSupport<?> cacheable) {
                     cacheable.ensureItemIsInCache();
                 }
             }
@@ -130,7 +147,8 @@ public final class DocumentValidator {
 
     private IValidationExecutorSet<IValidationSourceXML> executorSet(String ruleSet) {
         DVRCoordinate id = DVRCoordinate.parseOrNull(ruleSet);
-        IValidationExecutorSet<IValidationSourceXML> ves = id == null ? null : registry.getOfID(id);
+        // Pseudo versions such as latest-active are resolved against this validator's clock
+        IValidationExecutorSet<IValidationSourceXML> ves = id == null ? null : registry.getOfID(id, OffsetDateTime.now(clock));
         if (ves == null) {
             throw new SthenoException(SthenoException.ErrorCode.VALIDATION_UNAVAILABLE,
                     "Validation rule set '" + ruleSet + "' is not registered (missing phive-rules package?)");

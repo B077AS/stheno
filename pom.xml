@@ -48,10 +48,11 @@
     <lombok.version>1.18.48</lombok.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
-    <peppol-commons.version>13.2.3</peppol-commons.version>
-    <phive.version>12.3.0</phive.version>
-    <phive-rules.version>4.7.0</phive-rules.version>
-    <ddd.version>0.9.3</ddd.version>
+    <peppol-commons.version>13.4.1</peppol-commons.version>
+    <phive.version>13.0.2</phive.version>
+    <ph-schematron.version>11.2.0</ph-schematron.version>
+    <phive-rules.version>5.1.3</phive-rules.version>
+    <ddd.version>1.0.0</ddd.version>
   </properties>
 
   <dependencyManagement>
@@ -60,6 +61,22 @@
         <groupId>org.junit</groupId>
         <artifactId>junit-bom</artifactId>
         <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- phive and ph-schematron first: peppol-mls (peppol-commons 13.4.1) still pulls phive-api 12 and ph-schematron 10, which must
+           not be mixed with phive-xml 13 (NoSuchMethodError at runtime). peppol-mls only uses API that phive 13 / ph-schematron 11 keep. -->
+      <dependency>
+        <groupId>com.helger.phive</groupId>
+        <artifactId>phive-bom</artifactId>
+        <version>${phive.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.helger.schematron</groupId>
+        <artifactId>ph-schematron-bom</artifactId>
+        <version>${ph-schematron.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -73,7 +90,7 @@
       <dependency>
         <groupId>com.helger.commons</groupId>
         <artifactId>ph-commons-bom</artifactId>
-        <version>12.7.1</version>
+        <version>12.9.2</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -87,7 +104,7 @@
       <dependency>
         <groupId>com.helger.web</groupId>
         <artifactId>ph-web-bom</artifactId>
-        <version>11.5.1</version>
+        <version>11.5.2</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -125,7 +142,7 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-compiler-plugin</artifactId>
-          <version>3.14.0</version>
+          <version>3.16.0</version>
           <configuration>
             <release>${maven.compiler.release}</release>
             <compilerArgs>
@@ -143,12 +160,12 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.5.3</version>
+          <version>3.7.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-jar-plugin</artifactId>
-          <version>3.4.2</version>
+          <version>3.5.1</version>
         </plugin>
       </plugins>
     </pluginManagement>
@@ -156,7 +173,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
-        <version>3.5.0</version>
+        <version>3.7.0</version>
         <executions>
           <execution>
             <id>require-jdk-21</id>
@@ -186,7 +203,7 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-source-plugin</artifactId>
-            <version>3.3.1</version>
+            <version>3.4.0</version>
             <executions>
               <execution>
                 <id>attach-sources</id>
@@ -199,7 +216,7 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-javadoc-plugin</artifactId>
-            <version>3.11.2</version>
+            <version>3.12.0</version>
             <configuration>
               <doclint>none</doclint>
             </configuration>
@@ -215,7 +232,7 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-gpg-plugin</artifactId>
-            <version>3.2.7</version>
+            <version>3.2.8</version>
             <executions>
               <execution>
                 <id>sign-artifacts</id>

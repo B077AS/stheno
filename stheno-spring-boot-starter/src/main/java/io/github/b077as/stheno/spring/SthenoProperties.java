@@ -39,7 +39,7 @@ import java.util.List;
  * stheno.delivery.overdue-after=24h                   # only for documents that asked for a positive MLS
  *
  * stheno.validation.enabled=false                     # needs phive-xml, phive-rules-peppol, ddd
- * stheno.validation.warm-up=eu.peppol.bis3:invoice:latest
+ * stheno.validation.warm-up=eu.peppol.bis3:invoice:latest-active   # the version in force (what validation uses)
  * </pre>
  */
 @Getter
@@ -173,7 +173,7 @@ public class SthenoProperties {
     @Setter
     public static class Validation {
         private boolean enabled = false;
-        /** Rule sets (phive VESIDs) to compile at startup. */
+        /** Rule sets (phive VESIDs) to compile at startup, e.g. {@code eu.peppol.bis3:invoice:latest-active} (the version in force). */
         private List<String> warmUp = new ArrayList<>();
     }
 }

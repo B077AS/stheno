@@ -43,7 +43,7 @@ checks and confirms**; it never transmits documents (it is not an Access Point a
 - **Testing**: a fake Access Point that behaves like phoss-ap. No certificates, no network.
 
 Built on Philip Helger's peppol-commons, phive and ddd. First supported Access Point: [phoss-ap](https://github.com/phax/phoss-ap)
-0.13+ (HTTP forwarding). Java 21, Spring Boot 4. Licence: Apache 2.0. Status: early (0.x), see the [changelog](CHANGELOG.md).
+0.13+ (HTTP forwarding, checked up to 0.15). Java 21, Spring Boot 4. Licence: Apache 2.0. Status: early (0.x), see the [changelog](CHANGELOG.md).
 
 ## Modules
 
@@ -57,12 +57,12 @@ Built on Philip Helger's peppol-commons, phive and ddd. First supported Access P
 <dependency>
   <groupId>io.github.b077as</groupId>
   <artifactId>stheno-spring-boot-starter</artifactId>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
 </dependency>
 <dependency>
   <groupId>io.github.b077as</groupId>
   <artifactId>stheno-test</artifactId>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -72,7 +72,7 @@ Optional features switch on when you add their libraries (and set `enabled`):
 | Feature | Add | Property |
 |---|---|---|
 | Lookups | `com.helger.peppol:peppol-smp-client` | `stheno.lookup.enabled=true` |
-| Validation | `com.helger.phive:phive-xml`, `com.helger.phive.rules:phive-rules-peppol`, `com.helger:ddd` | `stheno.validation.enabled=true` |
+| Validation | `com.helger.phive:phive-xml` (13.x), `com.helger.phive.rules:phive-rules-peppol` (5.x), `com.helger:ddd` (1.x) | `stheno.validation.enabled=true` |
 | Bean Validation annotations | `jakarta.validation-api` + an implementation (Spring Boot's `spring-boot-starter-validation`) | |
 | JDBC duplicate store (several nodes) | a `DataSource` bean | `stheno.inbound.store=jdbc` |
 
@@ -319,7 +319,7 @@ IdCheck check = PeppolIds.checkParticipantId("0208:0123456749", IdUsage.NEW);
 ReceiverCapability c = lookup.lookup("0088:5798000000001", invoiceDocType, billingProcess);
 c.canReceive();
 
-// Validation (stheno.validation.enabled=true, stheno.validation.warm-up=eu.peppol.bis3:invoice:latest)
+// Validation (stheno.validation.enabled=true, stheno.validation.warm-up=eu.peppol.bis3:invoice:latest-active)
 ValidationReport report = validator.validate(doc);
 report.isValid();                                         // warnings never make a document invalid
 

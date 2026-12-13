@@ -35,6 +35,16 @@
       <groupId>com.helger.peppol</groupId>
       <artifactId>peppol-mls</artifactId>
     </dependency>
+    <!-- Declared directly so that applications get the versions phive-xml 13 needs: peppol-mls still asks for phive-api 12 and
+         ph-schematron 10, and an application's build does not see Stheno's BOM imports -->
+    <dependency>
+      <groupId>com.helger.phive</groupId>
+      <artifactId>phive-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.helger.schematron</groupId>
+      <artifactId>ph-schematron-xslt</artifactId>
+    </dependency>
     <!-- OPTIONAL features: the application adds these dependencies to switch the feature on (see README) -->
     <!-- "Can X receive Y?" lookups (SMP via SML/DNS) -->
     <dependency>
@@ -73,7 +83,7 @@
     <dependency>
       <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-runtime</artifactId>
-      <version>4.0.9</version>
+      <version>4.0.10</version>
       <scope>runtime</scope>
     </dependency>
 
@@ -101,13 +111,13 @@
     <dependency>
       <groupId>org.hibernate.validator</groupId>
       <artifactId>hibernate-validator</artifactId>
-      <version>9.0.1.Final</version>
+      <version>9.2.0.Final</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>
-      <version>2.4.240</version>
+      <version>2.5.252</version>
       <scope>test</scope>
     </dependency>
     <dependency>

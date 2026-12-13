@@ -45,6 +45,14 @@ class PeppolIdsTest {
     }
 
     @Test
+    void schemeAddedInCodeList98IsAcceptedForNewDocuments() {
+        // 9960 (TW:UBN) came with Peppol code lists 9.8; 0.2.0 (code lists 9.7) refused it for new documents
+        IdCheck check = PeppolIds.checkParticipantId("9960:12345675", IdUsage.NEW);
+        assertThat(check.getErrors()).isEmpty();
+        assertThat(check.getWarnings()).isEmpty();
+    }
+
+    @Test
     void deprecatedSchemeIsErrorOnlyForNewDocuments() {
         IPeppolParticipantIdentifierScheme deprecated = PeppolParticipantIdentifierSchemeManager.getAllSchemes().stream()
                 .filter(s -> s.getState() == ECodeListItemState.DEPRECATED)
